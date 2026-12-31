@@ -5,7 +5,7 @@ import { Button } from "@/components/button";
 import { BIZUM_PHONE, FEE_LABEL } from "@/lib/config";
 import { formatRideDate } from "@/lib/dates";
 import { formatEuros, formatPhone } from "@/lib/format";
-import { cancelBooking, getBooking, type BookingView as BookingRecord } from "@/lib/rides.functions";
+import { cancelBooking, getBooking, setBookingPayment, type BookingView as BookingRecord } from "@/lib/rides.functions";
 import { useCurrentUser } from "@/lib/auth/use-current-user";
 import { EMPTY_SEARCH } from "@/lib/validation";
 
@@ -77,6 +77,19 @@ function BookingView({ id }: { id: number }) {
     await navigate({ to: "/", search: EMPTY_SEARCH });
   }
 
+  async function markPaid() {
+    setBusy(true);
+    setError(null);
+    const result = await setBookingPayment({ data: { id: booking!.id, paymentStatus: "pagado" } });
+    if (!result.ok) {
+      setError(result.error);
+      setBusy(false);
+      return;
+    }
+    setBooking({ ...booking!, paymentStatus: "pagado" });
+    setBusy(false);
+  }
+
   return (
     <main className="mx-auto max-w-xl space-y-4">
       <Link to="/mis-viajes" className="text-sm font-semibold text-pine">
@@ -84,7 +97,7 @@ function BookingView({ id }: { id: number }) {
       </Link>
       <section className="rounded-card border border-line bg-surface p-5">
         <p className="text-xs font-semibold tracking-widest text-pine uppercase">
-          {paid ? "Confirmada" : "Creada"} · nº {booking.id}
+          {paid ? "Confirmada" : "Pendiente de pago"} · nº {booking.id}
         </p>
         <h1 className="mt-2 font-display text-3xl font-semibold">
           {booking.origin} <span className="text-pine">→</span> {booking.destination}
@@ -116,7 +129,7 @@ function BookingView({ id }: { id: number }) {
 
       {paid ? (
         <section className="rounded-card bg-pine-soft p-5 text-sm text-pine-deep">
-          Tarifa de servicio pagada ({formatEuros(booking.feeCents)}). Buen viaje.
+          Tarifa de servicio pagada ({formatEuros(booking.feeCents)}). ¡Reserva confirmada! Buen viaje.
         </section>
       ) : booking.viewer === "passenger" ? (
         <section className="rounded-card bg-clay-soft p-5 text-sm text-ink">
@@ -127,14 +140,22 @@ function BookingView({ id }: { id: number }) {
           <p className="mt-2">
             Concepto: <strong>RESERVA {booking.id}</strong>
           </p>
-          <p className="mt-3 text-muted">
-            Cuando el conductor marque el pago, esta página pasará a confirmada. Puedes volver cuando quieras: la
-            reserva está en tu cuenta.
+          <Button
+            variant="pine"
+            full
+            className="mt-4"
+            disabled={busy}
+            onClick={() => void markPaid()}
+          >
+            Ya he pagado — confirmar reserva
+          </Button>
+          <p className="mt-3 text-muted text-xs">
+            Al pulsar el botón la reserva se confirma automáticamente. No hace falta que nadie la revise.
           </p>
         </section>
       ) : (
         <section className="rounded-card bg-clay-soft p-5 text-sm">
-          El pasajero todavía no tiene marcada la tarifa de {FEE_LABEL}. Puedes actualizarla desde el viaje.
+          El pasajero aún no ha confirmado el pago de {FEE_LABEL}.
         </section>
       )}
 
