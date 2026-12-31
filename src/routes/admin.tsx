@@ -32,9 +32,14 @@ function AdminPage() {
 
   const authenticated = !!token;
 
+  // Restaurar sesión
+  useEffect(() => {
+    const saved = sessionStorage.getItem("adminToken");
+    if (saved) setToken(saved);
+  }, []);
+
   async function loadPending() {
     if (!token) return;
-    setLoading(true);
     try {
       const res = await fetch("/api/admin/pending", {
         headers: { "x-admin-token": token },
@@ -42,14 +47,17 @@ function AdminPage() {
       if (!res.ok) throw new Error();
       const data = await res.json();
       setBookings(data.bookings ?? []);
+      setError(null);
     } catch {
       setError("No se han podido cargar las reservas");
     }
-    setLoading(false);
   }
 
   useEffect(() => {
-    if (authenticated) void loadPending();
+    if (!authenticated) return;
+    void loadPending();
+    const interval = setInterval(() => void loadPending(), 12000);
+    return () => clearInterval(interval);
   }, [authenticated, token]);
 
   async function confirm(id: number) {
@@ -146,7 +154,7 @@ function AdminPage() {
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-6">
       <h1 className="font-display text-3xl font-semibold">Reservas pendientes</h1>
-      <p className="text-sm text-muted">Marca como pagadas las reservas cuyo Bizum te ha llegado.</p>
+      <p className="text-sm text-muted">Se actualiza solo cada 12 segundos. Marca como pagadas cuando te llegue el Bizum.</p>
 
       <div className="rounded-card bg-pine-soft p-4">
         <Button onClick={() => void enableAdminNotifications()}>
@@ -154,11 +162,11 @@ function AdminPage() {
         </Button>
         {notifStatus && <p className="mt-2 text-sm">{notifStatus}</p>}
         <p className="mt-2 text-xs text-muted">
-          Solo recibirás avisos de nuevas reservas en este dispositivo. Los demás usuarios no las ven.
+          Recibirás un aviso push en este dispositivo aunque tengas la app cerrada.
         </p>
       </div>
 
-      {loading && <p>Cargando…</p>}
+      {loading && bookings.length === 0 && <p>Cargando…</p>}
       {!loading && bookings.length === 0 && (
         <p className="text-sm text-muted">No hay reservas pendientes de pago.</p>
       )}
