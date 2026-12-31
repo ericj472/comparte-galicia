@@ -474,11 +474,12 @@ export const setBookingPayment = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }): Promise<Result<{ paymentStatus: "pendiente" | "pagado" }>> => {
     const sql = await db();
+    // El pasajero puede marcar su propia reserva como pagada (confirmación automática)
     const rows = await sql<{ id: number }>`
       update bookings
       set payment_status = ${data.paymentStatus}
       where id = ${data.id}
-        and ride_id in (select id from rides where driver_user_id = ${context.userId})
+        and passenger_user_id = ${context.userId}
       returning id
     `;
     if (rows.length === 0) return { ok: false, error: "No puedes cambiar esta reserva" };
