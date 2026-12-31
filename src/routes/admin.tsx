@@ -12,6 +12,7 @@ export const Route = createFileRoute("/admin")({
 type PendingBooking = {
   id: number;
   passengerName: string;
+  passengerPhone: string;
   seats: number;
   feeCents: number;
   origin: string;
@@ -27,6 +28,7 @@ function AdminPage() {
   const [bookings, setBookings] = useState<PendingBooking[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notifStatus, setNotifStatus] = useState<string | null>(null);
 
   async function loadPending() {
     setLoading(true);
@@ -70,6 +72,45 @@ function AdminPage() {
     }
   }
 
+  async function enableAdminNotifications() {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      setNotifStatus("Tu navegador no soporta notificaciones");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      setNotifStatus("Permiso denegado");
+      return;
+    }
+    const reg = await navigator.serviceWorker.register("/sw.js");
+    const vapid = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+    if (!vapid) {
+      setNotifStatus("Falta la clave pública");
+      return;
+    }
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(vapid),
+    });
+    await fetch("/api/admin/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub }),
+    });
+    setNotifStatus("Notificaciones de admin activadas en este dispositivo");
+  }
+
+  function urlBase64ToUint8Array(base64String: string) {
+    const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+    const rawData = atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+      outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
+  }
+
   if (!authenticated) {
     return (
       <main className="mx-auto max-w-md space-y-4 p-6">
@@ -96,6 +137,16 @@ function AdminPage() {
       <h1 className="font-display text-3xl font-semibold">Reservas pendientes</h1>
       <p className="text-sm text-muted">Marca como pagadas las reservas cuyo Bizum te ha llegado.</p>
 
+      <div className="rounded-card bg-pine-soft p-4">
+        <Button onClick={() => void enableAdminNotifications()}>
+          Activar notificaciones solo para mí
+        </Button>
+        {notifStatus && <p className="mt-2 text-sm">{notifStatus}</p>}
+        <p className="mt-2 text-xs text-muted">
+          Solo recibirás avisos de nuevas reservas en este dispositivo. Los demás usuarios no las ven.
+        </p>
+      </div>
+
       {loading && <p>Cargando…</p>}
       {!loading && bookings.length === 0 && (
         <p className="text-sm text-muted">No hay reservas pendientes de pago.</p>
@@ -105,7 +156,7 @@ function AdminPage() {
         {bookings.map((b) => (
           <section key={b.id} className="rounded-card border border-line bg-surface p-4">
             <p className="text-xs font-semibold text-pine uppercase">
-              Reserva nº {b.id} · {FEE_LABEL}
+              Concepto: RESERVA {b.id} · {FEE_LABEL}
             </p>
             <h2 className="mt-1 font-semibold">
               {b.origin} → {b.destination}
@@ -114,10 +165,11 @@ function AdminPage() {
               {formatRideDate(b.departureDate)} · {b.departureTime} · {b.seats} plaza(s)
             </p>
             <p className="text-sm">
-              Pasajero: <strong>{b.passengerName}</strong> · Conductor: {b.driverName}
+              Pasajero: <strong>{b.passengerName}</strong> · {b.passengerPhone}
             </p>
+            <p className="text-sm text-muted">Conductor: {b.driverName}</p>
             <p className="text-sm text-muted">Importe: {formatEuros(b.feeCents)}</p>
-            <Button className="mt-3" onClick={() => void confirm(b.id)}>
+            <Button className="mt-3" full onClick={() => void confirm(b.id)}>
               Marcar como pagado
             </Button>
           </section>
