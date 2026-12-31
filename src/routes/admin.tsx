@@ -24,16 +24,21 @@ type PendingBooking = {
 
 function AdminPage() {
   const [password, setPassword] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);
+  const [token, setToken] = useState<string | null>(null);
   const [bookings, setBookings] = useState<PendingBooking[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notifStatus, setNotifStatus] = useState<string | null>(null);
 
+  const authenticated = !!token;
+
   async function loadPending() {
+    if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/admin/pending");
+      const res = await fetch("/api/admin/pending", {
+        headers: { "x-admin-token": token },
+      });
       if (!res.ok) throw new Error();
       const data = await res.json();
       setBookings(data.bookings ?? []);
@@ -45,12 +50,16 @@ function AdminPage() {
 
   useEffect(() => {
     if (authenticated) void loadPending();
-  }, [authenticated]);
+  }, [authenticated, token]);
 
   async function confirm(id: number) {
+    if (!token) return;
     const res = await fetch("/api/admin/confirm", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-admin-token": token,
+      },
       body: JSON.stringify({ id }),
     });
     if (res.ok) {
@@ -66,7 +75,9 @@ function AdminPage() {
       body: JSON.stringify({ password }),
     });
     if (res.ok) {
-      setAuthenticated(true);
+      const data = await res.json();
+      setToken(data.token);
+      sessionStorage.setItem("adminToken", data.token);
     } else {
       setError("Contraseña incorrecta");
     }
