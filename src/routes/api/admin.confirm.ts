@@ -1,11 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
+import { verifyAdminToken } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/api/admin/confirm")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const token = request.headers.get("x-admin-token");
+        if (!verifyAdminToken(token)) {
+          return json({ error: "No autorizado" }, { status: 401 });
+        }
+
         const body = await request.json();
         const id = Number(body?.id);
         if (!Number.isInteger(id) || id < 1) {
