@@ -77,7 +77,6 @@ function BookingView({ id }: { id: number }) {
     } catch {
       // ignore
     }
-    // Intenta abrir Bizum (funciona en algunos móviles)
     window.location.href = `bizum://pay?phone=${BIZUM_PHONE.replace(/\s/g, "")}&amount=${(booking!.feeCents / 100).toFixed(2)}&concept=${encodeURIComponent(concept)}`;
   }
 
@@ -110,7 +109,7 @@ function BookingView({ id }: { id: number }) {
         <p className="mt-1 text-sm text-muted">
           {booking.seats} {booking.seats === 1 ? "plaza" : "plazas"} · {booking.passengerName}
         </p>
-        {booking.viewer === "passenger" && booking.driverPhone && (
+        {paid && booking.viewer === "passenger" && booking.driverPhone && (
           <a
             href={`tel:${booking.driverPhone}`}
             className="mt-4 flex h-12 items-center justify-center rounded-full bg-pine text-sm font-semibold text-foam"
@@ -118,13 +117,18 @@ function BookingView({ id }: { id: number }) {
             Llamar a {booking.driverName} · {formatPhone(booking.driverPhone)}
           </a>
         )}
-        {booking.viewer === "driver" && booking.passengerPhone && (
+        {paid && booking.viewer === "driver" && booking.passengerPhone && (
           <a
             href={`tel:${booking.passengerPhone}`}
             className="mt-4 flex h-12 items-center justify-center rounded-full bg-pine text-sm font-semibold text-foam"
           >
             Llamar a {booking.passengerName} · {formatPhone(booking.passengerPhone)}
           </a>
+        )}
+        {!paid && (
+          <p className="mt-4 text-sm text-muted text-center">
+            El teléfono se muestra cuando se confirma el pago.
+          </p>
         )}
         {booking.carInfo && <p className="mt-3 text-sm text-muted">{booking.carInfo}</p>}
       </section>
