@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CarFront, Plus, Search, Ticket, User } from "lucide-react";
+import { CarFront, Plus, Search, Ticket, User, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import { AccountChip } from "@/components/account-chip";
 import { APP_NAME, FEE_LABEL } from "@/lib/config";
@@ -26,14 +26,25 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
             <span className="truncate font-display text-lg font-semibold tracking-tight">{APP_NAME}</span>
           </Link>
-          <AccountChip />
+          <div className="flex items-center gap-3">
+            {user && (
+              <Link
+                to="/admin"
+                className="hidden items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-pine sm:flex"
+              >
+                <Shield className="size-3.5" aria-hidden="true" />
+                Admin
+              </Link>
+            )}
+            <AccountChip />
+          </div>
         </div>
       </header>
 
       <div className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 sm:pb-12">{children}</div>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface sm:hidden" aria-label="Principal">
-        <ul className="mx-auto grid max-w-lg grid-cols-4">
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
           {NAV.map((item) => {
             const active = item.to === "/" ? path === "/" : path.startsWith(item.to);
             const Icon = item.icon;
@@ -52,6 +63,19 @@ export function Shell({ children }: { children: ReactNode }) {
               </li>
             );
           })}
+          {user && (
+            <li>
+              <Link
+                to="/admin"
+                className={`flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                  path.startsWith("/admin") ? "text-pine" : "text-muted"
+                }`}
+              >
+                <Shield className="size-5" aria-hidden="true" />
+                Admin
+              </Link>
+            </li>
+          )}
           <li>
             <Link
               to="/login"
