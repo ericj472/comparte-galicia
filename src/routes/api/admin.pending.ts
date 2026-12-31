@@ -11,6 +11,7 @@ export const Route = createFileRoute("/api/admin/pending")({
           select
             b.id,
             b.passenger_name as "passengerName",
+            b.passenger_phone as "passengerPhone",
             b.seats,
             b.fee_cents as "feeCents",
             r.origin,
