@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { authMiddleware } from "@/lib/auth/middleware";
 import { FEE_CENTS } from "@/lib/config";
 import { nowMadrid } from "@/lib/dates";
+import { notifyAdmin } from "@/lib/notify-admin";
 import {
   parseBookingInput,
   parseRideInput,
@@ -336,8 +337,17 @@ export const createBooking = createServerFn({ method: "POST" })
         )
         returning id
       `;
+      const bookingId = num(created[0]?.id);
       await saveProfile(context.userId, booking.passengerName, booking.passengerPhone);
-      return { ok: true, data: { id: num(created[0]?.id) } };
+
+      // Notificar solo al admin
+      void notifyAdmin(
+        "Nueva reserva",
+        `${booking.passengerName} ha reservado (${booking.seats} plaza/s). Concepto: RESERVA ${bookingId}`,
+        "/admin"
+      );
+
+      return { ok: true, data: { id: bookingId } };
     } catch (error) {
       await sql`
         update rides
@@ -474,7 +484,6 @@ export const setBookingPayment = createServerFn({ method: "POST" })
   })
   .handler(async ({ context, data }): Promise<Result<{ paymentStatus: "pendiente" | "pagado" }>> => {
     const sql = await db();
-    // El pasajero puede marcar su propia reserva como pagada (confirmación automática)
     const rows = await sql<{ id: number }>`
       update bookings
       set payment_status = ${data.paymentStatus}
