@@ -30,7 +30,6 @@ function BookingView({ id }: { id: number }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     if (!user?.id || !Number.isInteger(id) || id < 1) return;
@@ -68,28 +67,6 @@ function BookingView({ id }: { id: number }) {
 
   const paid = booking.paymentStatus === "pagado";
   const concept = `RESERVA ${booking.id}`;
-
-  async function payWithStripe() {
-    setPaying(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bookingId: booking!.id }),
-      });
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        setError(data.error || "No se ha podido iniciar el pago");
-        setPaying(false);
-      }
-    } catch {
-      setError("Error al conectar con el pago");
-      setPaying(false);
-    }
-  }
 
   async function copyAndOpenBizum() {
     const text = `Bizum a ${BIZUM_PHONE}\nImporte: ${FEE_LABEL}\nConcepto: ${concept}`;
@@ -163,15 +140,9 @@ function BookingView({ id }: { id: number }) {
       ) : booking.viewer === "passenger" ? (
         <section className="rounded-card bg-clay-soft p-5 space-y-4">
           <div>
-            <p className="font-semibold text-base">Paga {FEE_LABEL} para confirmar</p>
-            <p className="mt-1 text-sm text-muted">Al pagar, la reserva se confirma sola.</p>
+            <p className="font-semibold text-base">Paga {FEE_LABEL} por Bizum</p>
+            <p className="mt-1 text-sm text-muted">Es el único paso que falta para confirmar tu plaza.</p>
           </div>
-
-          <Button full disabled={paying} onClick={() => void payWithStripe()}>
-            {paying ? "Redirigiendo…" : `Pagar ${FEE_LABEL} con tarjeta`}
-          </Button>
-
-          <p className="text-xs text-center text-muted">o paga por Bizum</p>
 
           <div className="rounded-xl bg-white p-4 space-y-2 text-sm">
             <div className="flex justify-between">
@@ -188,12 +159,12 @@ function BookingView({ id }: { id: number }) {
             </div>
           </div>
 
-          <Button variant="surface" full onClick={() => void copyAndOpenBizum()}>
+          <Button full onClick={() => void copyAndOpenBizum()}>
             {copied ? "Datos copiados" : "Abrir Bizum / Copiar datos"}
           </Button>
 
           <p className="text-xs text-muted text-center">
-            Con tarjeta se confirma al instante. Con Bizum tú lo confirmas en el panel.
+            Cuando se confirme el pago, esta página pasará a “Confirmada” automáticamente.
           </p>
         </section>
       ) : (
