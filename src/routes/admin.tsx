@@ -9,8 +9,6 @@ export const Route = createFileRoute("/admin")({
   component: AdminPage,
 });
 
-const ADMIN_PASSWORD = "galicia2026"; // Cambia esta contraseña
-
 type PendingBooking = {
   id: number;
   passengerName: string;
@@ -58,6 +56,20 @@ function AdminPage() {
     }
   }
 
+  async function login() {
+    setError(null);
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    });
+    if (res.ok) {
+      setAuthenticated(true);
+    } else {
+      setError("Contraseña incorrecta");
+    }
+  }
+
   if (!authenticated) {
     return (
       <main className="mx-auto max-w-md space-y-4 p-6">
@@ -69,14 +81,9 @@ function AdminPage() {
           onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-xl border border-line px-4 py-3"
           placeholder="Contraseña"
+          onKeyDown={(e) => e.key === "Enter" && void login()}
         />
-        <Button
-          full
-          onClick={() => {
-            if (password === ADMIN_PASSWORD) setAuthenticated(true);
-            else setError("Contraseña incorrecta");
-          }}
-        >
+        <Button full onClick={() => void login()}>
           Entrar
         </Button>
         {error && <p className="text-sm text-clay">{error}</p>}
