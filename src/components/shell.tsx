@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { CarFront, Plus, Search, Ticket, User, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import { AccountChip } from "@/components/account-chip";
-import { APP_NAME, FEE_LABEL } from "@/lib/config";
+import { APP_NAME } from "@/lib/config";
 import { EMPTY_SEARCH } from "@/lib/validation";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 
@@ -27,16 +27,16 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="truncate font-display text-lg font-semibold tracking-tight">{APP_NAME}</span>
           </Link>
           <div className="flex items-center gap-3">
+            <AccountChip />
             {user && (
               <Link
                 to="/admin"
-                className="hidden items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-pine sm:flex"
+                className="flex items-center gap-1 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-pine"
               >
                 <Shield className="size-3.5" aria-hidden="true" />
                 Admin
               </Link>
             )}
-            <AccountChip />
           </div>
         </div>
       </header>
@@ -63,6 +63,18 @@ export function Shell({ children }: { children: ReactNode }) {
               </li>
             );
           })}
+          <li>
+            <Link
+              to="/login"
+              search={{ redirect: path }}
+              className={`flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                path.startsWith("/login") ? "text-pine" : "text-muted"
+              }`}
+            >
+              <User className="size-5" aria-hidden="true" />
+              {user ? "Cuenta" : "Entrar"}
+            </Link>
+          </li>
           {user && (
             <li>
               <Link
@@ -76,18 +88,6 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             </li>
           )}
-          <li>
-            <Link
-              to="/login"
-              search={{ redirect: path }}
-              className={`flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
-                path.startsWith("/login") ? "text-pine" : "text-muted"
-              }`}
-            >
-              <User className="size-5" aria-hidden="true" />
-              {user ? "Cuenta" : "Entrar"}
-            </Link>
-          </li>
         </ul>
       </nav>
     </div>
