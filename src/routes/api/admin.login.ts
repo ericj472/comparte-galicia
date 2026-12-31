@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
-import crypto from "crypto";
+import { createAdminToken } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/api/admin/login")({
   server: {
@@ -14,17 +14,8 @@ export const Route = createFileRoute("/api/admin/login")({
           return json({ ok: false }, { status: 401 });
         }
 
-        // Token válido 8 horas
-        const token = crypto.randomBytes(32).toString("hex");
-        const expires = Date.now() + 8 * 60 * 60 * 1000;
-
-        // Guardamos el token en memoria simple (en producción real usarías Redis o DB)
-        // Por simplicidad lo devolvemos y el cliente lo guarda en sessionStorage
-        return json({
-          ok: true,
-          token,
-          expires,
-        });
+        const { token, expires } = createAdminToken();
+        return json({ ok: true, token, expires });
       },
     },
   },
