@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "ComparteGalicia · Viajes compartidos en Galicia",
+      "hasCanvas": false,
+      "bodyTextLen": 386,
+      "bodyTextHash": "ba7e820264e67dadcb1ea308c996f631e245c55d004aa06a6fce80f617b68336",
+      "bodyTextPrefix": "ComparteGalicia Buscar Publicar Mis viajes GALICIA · COCHE COMPA",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "ComparteGalicia · Viajes compartidos en Galicia",
+      "hasCanvas": false,
+      "bodyTextLen": 471,
+      "bodyTextHash": "fa98ea2aa0d28c8b8c3a213b94627cfca32365bb177e79f1ec3c02fbd009ac88",
+      "bodyTextPrefix": "ComparteGalicia Entrar GALICIA · COCHE COMPARTIDO De municipio a",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
