@@ -1,11 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@tanstack/react-start";
 import { getSql } from "@/lib/db";
+import { verifyAdminToken } from "@/lib/admin-auth";
 
 export const Route = createFileRoute("/api/admin/pending")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const token = request.headers.get("x-admin-token");
+        if (!verifyAdminToken(token)) {
+          return json({ error: "No autorizado" }, { status: 401 });
+        }
+
         const sql = await getSql();
         const rows = await sql`
           select
